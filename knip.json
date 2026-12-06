@@ -1,4 +1,4 @@
 {
   "$schema": "./node_modules/knip/schema.json",
-  "entry": ["src/env.ts", "lighthouserc.{desktop,mobile}.cjs"]
+  "entry": ["src/env.ts", "lighthouserc.{desktop,mobile}.cjs", "scripts/probes/*.mjs"]
 }
