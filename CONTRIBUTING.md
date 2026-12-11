@@ -17,7 +17,7 @@ Release from an up-to-date `main`. release-it needs a GitHub token in `GITHUB_TO
 GITHUB_TOKEN="$(gh auth token)" npm run release
 ```
 
-It runs `npm test`, picks the version from the commits since the last tag, bumps `package.json` and the lockfile, commits `chore(release): <version>`, tags it, pushes, and creates the GitHub release. To choose the version yourself, pass it: `npm run release -- 1.2.0`. To try it from a branch without changing anything, run `npx release-it --dry-run --ci --no-git.requireBranch --no-git.requireCleanWorkingDir`.
+It runs `npm test`, picks the version from the commits since the last tag, bumps `package.json` and the lockfile, commits `chore(release): <version>`, tags it, pushes, and creates the GitHub release. The release commit goes straight to `main`, not through a pull request, so don't add a branch rule there requiring pull requests or status checks: it would block releasing. To choose the version yourself, pass it: `npm run release -- 1.2.0`. To try it from a branch without changing anything, run `npx release-it --dry-run --ci --no-git.requireBranch --no-git.requireCleanWorkingDir`.
 
 ## Dependency updates
 
@@ -118,18 +118,4 @@ The [hooks](#commits) run lint on every commit and check on every push. If a hoo
 
 The release-age gate is in `.npmrc`. Dependabot (`.github/dependabot.yml`) only updates GitHub Actions, monthly and grouped, with a 7-day `cooldown` to match. npm dependencies are updated by hand as described here.
 
-Dependabot npm version updates stay off. The exact-peer sets, Vitest's packages, `tailwindcss` with `@tailwindcss/vite`, and the changelog preset in `overrides`, have to move together, so grouped PRs would split the combinations that most need checking. Build-only breakages don't show in a lockfile diff and only surface in the gates above. And it is unverified whether Dependabot applies `.npmrc`'s `min-release-age` when it updates a lockfile, which would put the gate's whole purpose in doubt.
-
-## Repo settings
-
-These live in GitHub rather than in this repo. The reasoning is here so none of them reads as an oversight. Checked 2026-12-10.
-
-These are on: secret scanning and push protection, Dependabot alerts, private vulnerability reporting, required SHA pinning for actions, a read-only default workflow token, and approval required before a first-time contributor's fork PR runs workflows.
-
-The `main` ruleset, "linear history", requires linear history and blocks deletions and force pushes, with no bypass actors. A release pushes a plain commit to `main`, which none of the three rules blocks.
-
-These are off on purpose:
-
-- **Pull requests and status checks on `main`.** `npm run release` commits the version bump and pushes it straight to `main`, and a pull-request rule would block it. CI and the hooks already run lint, check and test on every branch, so the rule would add friction at the release and little else.
-- **CodeQL default setup.** One prerendered page, no server, no user input and no auth. The alerts to triage would outweigh what it finds.
-- **Dependabot security updates.** Under review in #14 rather than settled. In November, five advisories with fixes available sat unapplied for almost four weeks, which is the gap this setting exists to close. The argument for leaving it off is that it bypasses the `min-release-age` gate.
+Dependabot npm version updates stay off. The exact-peer sets, Vitest's packages, `tailwindcss` with `@tailwindcss/vite`, and the changelog preset in `overrides`, have to move together, so grouped PRs would split the combinations that most need checking. Build-only breakages don't show in a lockfile diff and only surface in the gates above. And nobody has confirmed that Dependabot applies `.npmrc`'s `min-release-age` when it updates a lockfile, so turning it on could quietly bypass the gate.
