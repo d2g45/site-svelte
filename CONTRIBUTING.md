@@ -117,3 +117,19 @@ The [hooks](#commits) run lint on every commit and check on every push. If a hoo
 ### Setup
 
 The release-age gate is in `.npmrc`. Dependabot (`.github/dependabot.yml`) only updates GitHub Actions, monthly and grouped, with a 7-day `cooldown` to match. npm dependencies are updated by hand as described here.
+
+Dependabot npm version updates stay off. The exact-peer sets, Vitest's packages, `tailwindcss` with `@tailwindcss/vite`, and the changelog preset in `overrides`, have to move together, so grouped PRs would split the combinations that most need checking. Build-only breakages don't show in a lockfile diff and only surface in the gates above. And it is unverified whether Dependabot applies `.npmrc`'s `min-release-age` when it updates a lockfile, which would put the gate's whole purpose in doubt.
+
+## Repo settings
+
+These live in GitHub rather than in this repo. The reasoning is here so none of them reads as an oversight. Checked 2026-12-10.
+
+These are on: secret scanning and push protection, Dependabot alerts, private vulnerability reporting, required SHA pinning for actions, a read-only default workflow token, and approval required before a first-time contributor's fork PR runs workflows.
+
+The `main` ruleset, "linear history", requires linear history and blocks deletions and force pushes, with no bypass actors. A release pushes a plain commit to `main`, which none of the three rules blocks.
+
+These are off on purpose:
+
+- **Pull requests and status checks on `main`.** `npm run release` commits the version bump and pushes it straight to `main`, and a pull-request rule would block it. CI and the hooks already run lint, check and test on every branch, so the rule would add friction at the release and little else.
+- **CodeQL default setup.** One prerendered page, no server, no user input and no auth. The alerts to triage would outweigh what it finds.
+- **Dependabot security updates.** Under review in #14 rather than settled. In November, five advisories with fixes available sat unapplied for almost four weeks, which is the gap this setting exists to close. The argument for leaving it off is that it bypasses the `min-release-age` gate.
