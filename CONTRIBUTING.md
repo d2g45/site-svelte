@@ -17,7 +17,7 @@ Release from an up-to-date `main`. release-it needs a GitHub token in `GITHUB_TO
 GITHUB_TOKEN="$(gh auth token)" npm run release
 ```
 
-It runs `npm test`, picks the version from the commits since the last tag, bumps `package.json` and the lockfile, commits `chore(release): <version>`, tags it, pushes, and creates the GitHub release. To choose the version yourself, pass it: `npm run release -- 1.2.0`. To try it from a branch without changing anything, run `npx release-it --dry-run --ci --no-git.requireBranch --no-git.requireCleanWorkingDir`.
+It runs `npm test`, picks the version from the commits since the last tag, bumps `package.json` and the lockfile, commits `chore(release): <version>`, tags it, pushes, and creates the GitHub release. The release commit goes straight to `main`, not through a pull request, so don't add a branch rule there requiring pull requests or status checks: it would block releasing. To choose the version yourself, pass it: `npm run release -- 1.2.0`. To try it from a branch without changing anything, run `npx release-it --dry-run --ci --no-git.requireBranch --no-git.requireCleanWorkingDir`.
 
 ## Dependency updates
 
@@ -117,3 +117,5 @@ The [hooks](#commits) run lint on every commit and check on every push. If a hoo
 ### Setup
 
 The release-age gate is in `.npmrc`. Dependabot (`.github/dependabot.yml`) only updates GitHub Actions, monthly and grouped, with a 7-day `cooldown` to match. npm dependencies are updated by hand as described here.
+
+Dependabot npm version updates stay off. The exact-peer sets, Vitest's packages, `tailwindcss` with `@tailwindcss/vite`, and the changelog preset in `overrides`, have to move together, so grouped PRs would split the combinations that most need checking. Build-only breakages don't show in a lockfile diff and only surface in the gates above. And nobody has confirmed that Dependabot applies `.npmrc`'s `min-release-age` when it updates a lockfile, so turning it on could quietly bypass the gate.
